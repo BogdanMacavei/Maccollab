@@ -166,4 +166,20 @@
     <lastmod>2026-11-20</lastmod>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://maccollab.com/politica-de-confidentialitate.html</loc>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://maccollab.com/politica-de-confidentialitate.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://maccollab.com/en/privacy-policy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maccollab.com/politica-de-confidentialitate.html"/>
+    <lastmod>2026-11-24</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://maccollab.com/en/privacy-policy.html</loc>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://maccollab.com/politica-de-confidentialitate.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://maccollab.com/en/privacy-policy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://maccollab.com/politica-de-confidentialitate.html"/>
+    <lastmod>2026-11-24</lastmod>
+    <priority>0.3</priority>
+  </url>
 </urlset>

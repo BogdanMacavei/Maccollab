@@ -156,4 +156,28 @@ function fixA11y(root) {
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => fixA11y(document.body));
+/* Privacy notice under every form, linking to the privacy policy (GDPR). */
+function addPrivacyNotes(root) {
+  const en = LANG === 'en';
+  const url = en ? '/en/privacy-policy.html' : '/politica-de-confidentialitate.html';
+  root.querySelectorAll('form').forEach(form => {
+    if (form.querySelector('.form-privacy')) return;
+    const chat = form.id === 'chatForm';
+    const p = document.createElement('p');
+    p.className = 'form-privacy';
+    p.append(document.createTextNode(chat
+      ? (en ? 'Messages are public. See our ' : 'Mesajele sunt publice. Detalii în ')
+      : (en ? 'We only use the details you send to reply to you. See our ' : 'Folosim datele trimise doar ca să îți răspundem. Detalii în ')));
+    const a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = en ? 'Privacy Policy' : 'Politica de confidențialitate';
+    p.append(a, document.createTextNode('.'));
+    const status = form.querySelector('#chatStatus');
+    const btn = form.querySelector('[type="submit"]');
+    if (status) status.insertAdjacentElement('afterend', p);
+    else if (btn) btn.insertAdjacentElement('afterend', p);
+    else form.appendChild(p);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => { fixA11y(document.body); addPrivacyNotes(document.body); });

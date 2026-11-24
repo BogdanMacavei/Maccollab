@@ -1381,3 +1381,8 @@ a.office-card:hover .office-link { text-decoration: underline; }
 
 /* VAT notice next to prices */
 .vat-note { text-align: center; margin-top: 28px; font-size: 0.82rem; color: var(--text-muted); }
+
+/* Privacy notice under forms + footer separator */
+.form-privacy { grid-column: 1 / -1; margin: 10px 0 0; font-size: 0.75rem; line-height: 1.5; color: var(--text-muted); text-align: left; }
+.form-privacy a { color: var(--burgundy); text-decoration: underline; }
+.footer-extra .sep { margin: 0 8px; opacity: 0.5; color: rgba(255,255,255,0.5); }
