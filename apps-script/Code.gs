@@ -14,6 +14,8 @@ function doGet(e) {
 
     if (endpoint === 'chat-list') return json_({ ok: true, messages: chatList_() });
     if (endpoint === 'chat-post') return json_(chatPost_(data));
+    if (endpoint === 'event-spots') return json_(eventSpots_(data));
+    if (endpoint === 'event-book') return json_(eventBook_(data));
 
     var calendar = CalendarApp.getCalendarById(CALENDAR_ID);
 
@@ -146,6 +148,75 @@ function chatPost_(data) {
     } catch (mailErr) {}
   }
   return { ok: true };
+}
+
+/* ─── Event bookings ─────────────────────────────────────
+   Bookings are stored in the "Event bookings" tab of the chat spreadsheet.
+   Each booking takes one place; the page shows capacity minus bookings.
+   To cancel a booking, type "cancelled" in its status cell. */
+var EVENT_SHEET_NAME = 'Event bookings';
+
+function eventSheet_() {
+  var ss = chatSheet_().getParent();
+  var sh = ss.getSheetByName(EVENT_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(EVENT_SHEET_NAME);
+    sh.appendRow(['time', 'event id', 'event', 'name', 'email', 'phone', 'status']);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function eventCapacity_(data) {
+  var c = parseInt(data.capacity, 10);
+  return isNaN(c) ? 0 : Math.max(0, Math.min(c, 200));
+}
+
+function eventTaken_(sh, eventId) {
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var rows = sh.getRange(2, 1, last - 1, 7).getValues();
+  var n = 0;
+  rows.forEach(function (r) {
+    if (String(r[1]) === eventId && String(r[6]).trim().toLowerCase() !== 'cancelled') n++;
+  });
+  return n;
+}
+
+function eventSpots_(data) {
+  var eventId = chatClean_(data.eventId, 80);
+  if (!eventId) return { ok: false, error: 'event' };
+  var left = Math.max(0, eventCapacity_(data) - eventTaken_(eventSheet_(), eventId));
+  return { ok: true, left: left };
+}
+
+function eventBook_(data) {
+  var eventId = chatClean_(data.eventId, 80);
+  var eventName = chatClean_(data.eventName, 120);
+  var name = chatClean_(data.name, 80);
+  var email = chatClean_(data.email, 120);
+  var phone = chatClean_(data.phone, 40);
+  if (!eventId || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: 'empty' };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sh = eventSheet_();
+    var left = eventCapacity_(data) - eventTaken_(sh, eventId);
+    if (left <= 0) return { ok: false, error: 'full', left: 0 };
+    sh.appendRow([new Date(), eventId, eventName, name, email, phone, 'confirmed']);
+    left -= 1;
+    if (CHAT_NOTIFY_EMAIL) {
+      try {
+        MailApp.sendEmail(CHAT_NOTIFY_EMAIL, 'Rezervare eveniment: ' + eventName + ' – ' + name,
+          'Eveniment: ' + eventName + '\nNume: ' + name + '\nEmail: ' + email + '\nTelefon: ' + (phone || '—') +
+          '\nLocuri rămase: ' + left + '\n\nToate rezervările: https://docs.google.com/spreadsheets/d/' + sh.getParent().getId());
+      } catch (mailErr) {}
+    }
+    return { ok: true, left: left };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function json_(obj) {

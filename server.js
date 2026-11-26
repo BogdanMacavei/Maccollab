@@ -415,6 +415,33 @@ app.post('/api/chat', chatLimiter, (req, res) => {
   res.json({ ok: true });
 });
 
+/* ─── EVENT BOOKINGS (local copy of the Apps Script version) ─
+   Stored in data/event-bookings.json; set "status": "cancelled" to free a place. */
+const EVENT_FILE = path.join(__dirname, 'data', 'event-bookings.json');
+const readEventBookings = () => { ensureDataDir(); return fs.existsSync(EVENT_FILE) ? JSON.parse(fs.readFileSync(EVENT_FILE, 'utf8')) : []; };
+const eventCapacity = c => { const n = parseInt(c, 10); return isNaN(n) ? 0 : Math.max(0, Math.min(n, 200)); };
+const eventTaken = (list, id) => list.filter(b => b.eventId === id && b.status !== 'cancelled').length;
+
+app.get('/api/event-spots', (req, res) => {
+  const eventId = cleanChat(req.query.eventId, 80);
+  if (!eventId) return res.status(400).json({ ok: false, error: 'event' });
+  res.json({ ok: true, left: Math.max(0, eventCapacity(req.query.capacity) - eventTaken(readEventBookings(), eventId)) });
+});
+
+app.post('/api/event-book', chatLimiter, (req, res) => {
+  const eventId = cleanChat(req.body.eventId, 80);
+  const name = cleanChat(req.body.name, 80);
+  const email = cleanChat(req.body.email, 120);
+  const phone = cleanChat(req.body.phone, 40);
+  if (!eventId || !name || !isValidEmail(email)) return res.status(400).json({ ok: false, error: 'empty' });
+  const list = readEventBookings();
+  const left = eventCapacity(req.body.capacity) - eventTaken(list, eventId);
+  if (left <= 0) return res.json({ ok: false, error: 'full', left: 0 });
+  list.push({ time: new Date().toISOString(), eventId, event: cleanChat(req.body.eventName, 120), name, email, phone, status: 'confirmed' });
+  fs.writeFileSync(EVENT_FILE, JSON.stringify(list, null, 2));
+  res.json({ ok: true, left: left - 1 });
+});
+
 /* ─── GET /api/submissions (simple admin read) ────────── */
 app.get('/api/submissions', (req, res) => {
   const list = readSubmissions();

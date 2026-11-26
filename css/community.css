@@ -223,3 +223,18 @@ mark.todo { background: #fff3a8; color: #6b5500; padding: 0 4px; border-radius: 
   .past-prev { left: 4px; }
   .past-next { right: 4px; }
 }
+
+/* event booking: places left */
+.event-spots {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--burgundy);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.event-spots.is-full { background: #f3e1e1; color: #8a1c1c; }
+.event-book-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.event-card .event-note { margin-top: 12px; }
