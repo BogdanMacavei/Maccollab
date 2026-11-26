@@ -238,3 +238,19 @@ mark.todo { background: #fff3a8; color: #6b5500; padding: 0 4px; border-radius: 
 .event-spots.is-full { background: #f3e1e1; color: #8a1c1c; }
 .event-book-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .event-card .event-note { margin-top: 12px; }
+
+/* event sessions, each with its own places and booking button */
+.event-sessions { display: grid; gap: 10px; margin-top: 4px; }
+.event-session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+}
+.event-session-time { font-weight: 600; min-width: 150px; }
+.event-session .event-book-btn { margin-left: auto; }
+@media (max-width: 480px) { .event-session .event-book-btn { margin-left: 0; width: 100%; } }

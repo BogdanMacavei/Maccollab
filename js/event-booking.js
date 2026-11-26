@@ -8,7 +8,7 @@
    APPS_SCRIPT_URL, IS_LOCAL and sendEmail come from office-detail.js.
    ══════════════════════════════════════════════════════ */
 (function () {
-  const cards = document.querySelectorAll('.event-card[data-event-id][data-capacity]');
+  const cards = document.querySelectorAll('[data-event-id][data-capacity]');
   if (!cards.length) return;
 
   const ro = LANG === 'ro';
