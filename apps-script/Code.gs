@@ -213,6 +213,18 @@ function eventBook_(data) {
           '\nLocuri rămase: ' + left + '\n\nToate rezervările: https://docs.google.com/spreadsheets/d/' + sh.getParent().getId());
       } catch (mailErr) {}
     }
+    // Partners of an event (e.g. the workshop host) get its bookings too.
+    // The addresses are kept out of this public file: in the Apps Script editor,
+    // Project Settings → Script Properties, add the event id as the property
+    // name and the e-mail(s) as the value (several separated by commas).
+    var extra = PropertiesService.getScriptProperties().getProperty(eventId);
+    if (extra) {
+      try {
+        MailApp.sendEmail(extra, 'Rezervare nouă: ' + eventName + ' – ' + name,
+          'Eveniment: ' + eventName + '\nNume: ' + name + '\nEmail: ' + email + '\nTelefon: ' + (phone || '—') +
+          '\nLocuri rămase: ' + left + '\n\nMaccollab · Strada Horia 22A, Brașov · +40 731 624 845');
+      } catch (mailErr) {}
+    }
     return { ok: true, left: left };
   } finally {
     lock.releaseLock();
