@@ -13,7 +13,8 @@
 
   const ro = LANG === 'ro';
   const TXT = ro ? {
-    left: n => n === 1 ? '1 loc disponibil' : `${n} locuri disponibile`,
+    // Romanian adds "de" from 20 on (20 de locuri), but not for 1–19 or e.g. 101–119
+    left: n => n === 1 ? '1 loc disponibil' : `${n}${n % 100 >= 20 || (n >= 100 && n % 100 === 0) ? ' de' : ''} locuri disponibile`,
     full: 'Locuri epuizate',
     loading: 'Se verifică locurile…',
     book: 'Rezervă un loc',
