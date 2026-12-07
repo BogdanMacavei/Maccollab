@@ -41,6 +41,7 @@
 .event-card.has-poster { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: start; }
 .event-poster { display: block; border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow); }
 .event-poster img { display: block; width: 100%; height: auto; transition: transform var(--transition); }
+.event-poster picture, .past-poster picture { display: block; }
 .event-poster:hover img { transform: scale(1.03); }
 .event-card h3 { font-family: var(--ff-serif); font-size: 1.35rem; margin-bottom: 14px; }
 .event-meta {
