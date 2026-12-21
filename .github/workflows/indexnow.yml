@@ -1,0 +1,79 @@
+# Tells Bing (and the other IndexNow search engines: Yandex, Seznam, Naver)
+# which pages changed, right after GitHub Pages has published them, so new
+# events show up in search within hours instead of days.
+# The key file 4e8a122ec214441337afd406a436d357.txt at the site root proves
+# the site is ours; keep it there.
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+    paths: ['**.html']
+  workflow_dispatch: # run by hand: sends every page
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HOST: maccollab.com
+      KEY: 4e8a122ec214441337afd406a436d357
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: List the pages that changed
+        id: urls
+        run: |
+          before='${{ github.event.before }}'
+          if [ -z "$before" ] || [ "$before" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$before" 2>/dev/null; then
+            files=$(git ls-files '*.html')
+          else
+            files=$(git diff --name-only "$before" '${{ github.sha }}' -- '*.html')
+          fi
+          urls=$(printf '%s\n' $files | sed -E \
+            -e 's#(^|/)index\.html$#\1#' \
+            -e "s#^#https://$HOST/#" | sort -u)
+          echo "$urls"
+          printf '%s\n' "$urls" | jq -R . | jq -cs 'map(select(length > 0))' > urls.json
+          echo "count=$(jq length urls.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Wait until GitHub Pages has published this commit
+        if: steps.urls.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 50); do
+            build=$(gh api "repos/${{ github.repository }}/pages/builds/latest" -q '"\(.status) \(.commit)"' || true)
+            status=${build% *}; commit=${build#* }
+            echo "Pages: $status $commit"
+            if [ "$status" = built ]; then
+              git fetch -q origin main || true
+              if [ "$commit" = '${{ github.sha }}' ] || git merge-base --is-ancestor '${{ github.sha }}' "$commit" 2>/dev/null; then
+                exit 0
+              fi
+            fi
+            sleep 30
+          done
+          echo "::warning::Pages did not publish this commit in time; IndexNow not sent."
+          exit 1
+
+      - name: Send the changed pages to IndexNow
+        if: steps.urls.outputs.count != '0'
+        run: |
+          jq -n --arg host "$HOST" --arg key "$KEY" --slurpfile urls urls.json \
+            '{host: $host, key: $key, keyLocation: "https://\($host)/\($key).txt", urlList: $urls[0]}' > body.json
+          cat body.json
+          code=$(curl -s -o response.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data @body.json)
+          echo "IndexNow answered $code"; cat response.txt
+          case "$code" in 200|202) ;; *) exit 1 ;; esac
