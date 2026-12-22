@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tur 3D al birourilor – Maccollab Brașov</title>
+<meta name="description" content="Plimbă-te în 3D prin camera de coworking Maccollab din Brașov, vezi ce birouri sunt libere și rezervă-ți locul.">
+<link rel="canonical" href="https://maccollab.com/tur/">
+<meta property="og:site_name" content="Maccollab">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:url" content="https://maccollab.com/tur/">
+<meta property="og:title" content="Tur 3D al birourilor – Maccollab Brașov">
+<meta property="og:description" content="Plimbă-te în 3D prin camera de coworking Maccollab din Brașov, vezi ce birouri sunt libere și rezervă-ți locul.">
+<meta property="og:image" content="https://maccollab.com/images/og/tur-3d.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Camera de coworking Maccollab în turul 3D: birouri albe, scaune roșii și grinzi de lemn sub acoperiș">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../images/image%20(3).svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="tur.css?v=4">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="scena" aria-label="Camera de birouri în 3D" role="img" hidden></div>
+<div id="et" aria-live="off"></div>
+
+<!-- ecran de start -->
+<section id="start">
+  <div class="start-cutie">
+    <p class="start-marca">Maccollab · Brașov</p>
+    <h1 id="start-titlu">Birourile Maccollab</h1>
+    <p id="start-sub">9 birouri într-o cameră de coworking sub acoperiș, cu grinzi de lemn, pe strada Horia 22A din Brașov. De la 15 € pe zi, 50 € pe săptămână sau 140 € pe lună, cu TVA și utilități incluse. 7 birouri au monitor Samsung Odyssey G55C și mini PC GEEKOM, iar 2 sunt pentru laptopul tău. Acces 24/7.</p>
+    <button id="btn-intra" class="cta" type="button">Intră în cameră</button>
+    <p id="progres" role="status" aria-live="polite"></p>
+    <button id="btn-lista-start" class="link" type="button">Vezi lista birourilor</button>
+    <p id="fara-webgl" class="aviz" hidden></p>
+  </div>
+</section>
+
+<!-- interfața turului -->
+<h2 id="titlu" hidden></h2>
+<p id="ghid" role="status" hidden></p>
+<button id="ecran" type="button" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button>
+<button id="btn-sari" type="button" hidden>Sari peste</button>
+<nav id="bara" aria-label="Comenzi tur" hidden>
+  <button id="btn-mod" class="cta" type="button"></button>
+  <button id="turg" type="button"></button>
+  <button id="btn-usa" type="button"></button>
+  <button id="btn-lista" type="button" aria-controls="lista" aria-expanded="false"></button>
+</nav>
+
+<!-- lista birourilor (și varianta fără 3D) -->
+<aside id="lista" aria-labelledby="lista-titlu" hidden>
+  <div class="lista-cap">
+    <h2 id="lista-titlu"></h2>
+    <button id="lista-inchide" class="x" type="button" aria-label="Închide">×</button>
+  </div>
+  <fieldset id="filtre">
+    <legend id="filtre-titlu"></legend>
+    <label><input type="checkbox" id="f-libere"> <span id="f-libere-t"></span></label>
+    <label><input type="checkbox" id="f-fereastra"> <span id="f-fereastra-t"></span></label>
+    <label class="f-pret"><span id="f-pret-t"></span> <select id="f-pret"></select></label>
+  </fieldset>
+  <p id="lista-numar" aria-live="polite"></p>
+  <ul id="lista-birouri"></ul>
+  <p id="lista-contact"></p>
+</aside>
+
+<!-- fișa biroului -->
+<div id="fundal" hidden></div>
+<div id="fisa" role="dialog" aria-modal="true" aria-labelledby="fisa-nume" hidden>
+  <button id="fisa-inchide" class="x" type="button" aria-label="Închide">×</button>
+  <div id="fisa-corp"></div>
+</div>
+
+<script type="module" src="tur.js?v=7"></script>
+</body>
+</html>

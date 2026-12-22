@@ -4,7 +4,7 @@
 
 Maccollab is operated by MACCOLLAB S.R.L. (registered office: Strada Alexandru Sahia nr. 23, Râșnov, Brașov County, Romania). It is also a social enterprise that supports young people from the Brașov region, with a focus on people from vulnerable backgrounds.
 
-Last updated: 2026-11-20
+Last updated: 2026-12-22
 
 ## Key facts
 
@@ -36,7 +36,7 @@ Last updated: 2026-11-20
 - Shared kitchen, lounge and bathrooms
 - Outdoor garden on the premises
 - Secure entry with a personal access card, 24/7
-- Coworking desks (dedicated desk and day pass): height-adjustable desk, Steelcase ergonomic chair, Samsung Odyssey G55C monitor, GEEKOM mini PC with Hama wireless keyboard and mouse
+- Coworking room: 9 desks in an attic room with exposed wooden beams, a large window, a triangular window and a skylight. Every desk is height-adjustable and has a Steelcase ergonomic chair. 7 desks also have a Samsung Odyssey G55C monitor and a GEEKOM mini PC with Hama wireless keyboard and mouse; desks 4 and 5 have no equipment, for people working on their own laptop. Same price for every desk.
 - Conference room: display screen, projector, high-speed internet, air conditioning, tea, coffee and water for guests, printer access
 
 ## Who it is for
@@ -66,6 +66,7 @@ Freelancers, remote workers, digital nomads, travellers passing through Brașov,
 
 - [Home](https://maccollab.com/en/): overview, offices, facilities, reviews, FAQ, contact
 - [Day pass / hot desk](https://maccollab.com/en/hot-desk.html): 15€ per day, 50€ per week
+- [3D tour of the coworking room](https://maccollab.com/tur/) (in Romanian): walk through the room in 3D, see which of the 9 desks are free right now, with prices and equipment for each desk, and book one
 - [Dedicated desk](https://maccollab.com/en/office-small.html): 140€ per month
 - [Private office (1–2 people)](https://maccollab.com/en/office-private.html): from 220€ per desk per month
 - [Small team office (4–5 people)](https://maccollab.com/en/office-medium.html): 180€ per desk per month
@@ -81,6 +82,7 @@ Maccollab este un spațiu de coworking și o clădire de birouri de închiriat �
 
 - [Pagina principală](https://maccollab.com/): birouri de închiriat Brașov, coworking Brașov
 - [Day pass / hot desk](https://maccollab.com/hot-desk.html)
+- [Tur 3D al camerei de coworking](https://maccollab.com/tur/): cele 9 birouri, ce birouri sunt libere, prețuri, dotări și rezervare
 - [Birou dedicat](https://maccollab.com/office-small.html)
 - [Birou privat](https://maccollab.com/office-private.html)
 - [Birou mic pentru echipe](https://maccollab.com/office-medium.html)

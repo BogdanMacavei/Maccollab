@@ -277,6 +277,17 @@ app.post('/api/request-offer', apiLimiter, async (req, res) => {
   res.json({ ok: true, message: 'Thank you! We will prepare a custom offer for you.' });
 });
 
+/* ─── Desk bookings (same rules as apps-script/Code.gs) ─ */
+const DESK_IDS = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9'];
+const deskToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Bucharest' });
+function deskActive() {
+  const today = deskToday();
+  return readSubmissions()
+    .filter(x => x.type === 'desk' && x.desk && x.status !== 'cancelled' && (x.endDate || x.startDate) >= today)
+    .map(x => ({ desk: x.desk, start: x.startDate, end: x.endDate || x.startDate }));
+}
+app.get('/api/desk-bookings', (req, res) => res.json({ ok: true, today: deskToday(), bookings: deskActive() }));
+
 /* ─── POST /api/book-desk ────────────────────────────── */
 app.post('/api/book-desk', apiLimiter, async (req, res) => {
   const { name, email, phone, deskCount, startDate, endDate, message } = req.body;
@@ -294,8 +305,15 @@ app.post('/api/book-desk', apiLimiter, async (req, res) => {
   if (!isValidEmail(e)) {
     return res.status(400).json({ ok: false, message: 'Invalid email address.' });
   }
+  const desk = sanitize(req.body.desk || '');
+  if (desk && !DESK_IDS.includes(desk)) return res.status(400).json({ ok: false, error: 'desk' });
+  if (desk) {
+    const active = deskActive();
+    if (ed < sd || sd < deskToday()) return res.status(400).json({ ok: false, error: 'dates' });
+    if (active.some(b => b.desk === desk && b.start <= ed && sd <= b.end)) return res.status(409).json({ ok: false, error: 'taken', today: deskToday(), bookings: active });
+  }
 
-  const entry = { type: 'desk', name: n, email: e, phone: p, deskCount: dc, startDate: sd, endDate: ed, message: m, createdAt: new Date().toISOString() };
+  const entry = { type: 'desk', desk, name: n, email: e, phone: p, deskCount: dc, startDate: sd, endDate: ed, message: m, createdAt: new Date().toISOString() };
   saveSubmission(entry);
   console.log(`\n🪑  Desk booking from: ${n} <${e}> ${sd} → ${ed}`);
 
@@ -304,7 +322,7 @@ app.post('/api/book-desk', apiLimiter, async (req, res) => {
       `New Desk Booking from ${n} – Maccollab`,
       `<h2>New Desk Booking</h2>
        <p><strong>Name:</strong> ${n}</p><p><strong>Email:</strong> ${e}</p>
-       <p><strong>Phone:</strong> ${p || '—'}</p><p><strong>Desks:</strong> ${dc}</p>
+       <p><strong>Phone:</strong> ${p || '—'}</p><p><strong>Desk:</strong> ${desk || 'any free desk'}</p>
        <p><strong>From:</strong> ${sd}</p><p><strong>To:</strong> ${ed}</p>
        <p><strong>Notes:</strong> ${m || '—'}</p>
        <hr/><small>Received: ${entry.createdAt}</small>`

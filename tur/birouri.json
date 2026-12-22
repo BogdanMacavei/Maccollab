@@ -1,0 +1,37 @@
+{
+  "moneda": "€",
+  "contact": {
+    "telefon": "+40 731 624 845",
+    "email": "office@maccollab.com"
+  },
+  "linkRezervare": "../hot-desk.html?birou={id}#rezerva",
+  "rezervariApi": "https://script.google.com/macros/s/AKfycbxbkp4-D2LFR2e8d9sGgA7HJQZA89xFALagbMX7Gd2u1un270tUESZBEc20LDzpjw/exec",
+  "pozeCamera": [
+    "../images/web/IMG_0963-HDR.jpg",
+    "../images/web/IMG_0960-HDR.jpg",
+    "../images/web/IMG_0969-HDR.jpg"
+  ],
+  "echipament": [
+    "Monitor Samsung Odyssey G55C",
+    "Mini PC GEEKOM",
+    "Tastatură și mouse Hama, fără fir"
+  ],
+  "dotariComune": [
+    "Scaun ergonomic Steelcase",
+    "Internet prin fibră optică",
+    "Aer condiționat",
+    "Ceai, cafea și apă",
+    "Acces la bucătărie și lounge"
+  ],
+  "birouri": [
+    { "id": "B1", "loc": 1, "nume": "Biroul 1", "echipat": true, "descriere": "Lângă intrare, cu spatele la perete", "pret": { "zi": 15, "saptamana": 50, "luna": 140 }, "status": "liber", "disponibilDin": "", "langaFereastra": false, "dotari": [], "poze": [], "link": "" },
+    { "id": "B2", "loc": 2, "nume": "Biroul 2", "echipat": true, "descriere": "La peretele lung, sub grinzi", "pret": { "zi": 15, "saptamana": 50, "luna": 140 }, "status": "liber", "disponibilDin": "", "langaFereastra": false, "dotari": [], "poze": [], "link": "" },
+    { "id": "B3", "loc": 3, "nume": "Biroul 3", "echipat": true, "descriere": "În colț, spre lucarnă", "pret": { "zi": 15, "saptamana": 50, "luna": 140 }, "status": "liber", "disponibilDin": "", "langaFereastra": false, "dotari": [], "poze": [], "link": "" },
+    { "id": "B4", "loc": 4, "nume": "Biroul 4", "echipat": false, "descriere": "Lângă zidul scund, în mijlocul camerei. Fără monitor și PC, pentru laptopul tău", "pret": { "zi": 15, "saptamana": 50, "luna": 140 }, "status": "liber", "disponibilDin": "", "langaFereastra": false, "dotari": [], "poze": [], "link": "" },
+    { "id": "B5", "loc": 5, "nume": "Biroul 5", "echipat": false, "descriere": "Sub luminatorul din acoperiș. Fără monitor și PC, pentru laptopul tău", "pret": { "zi": 15, "saptamana": 50, "luna": 140 }, "status": "liber", "disponibilDin": "", "langaFereastra": true, "dotari": [], "poze": [], "link": "" },
+    { "id": "B6", "loc": 6, "nume": "Biroul 6", "echipat": true, "descriere": "În zona din spate, la perete", "pret": { "zi": 15, "saptamana": 50, "luna": 140 }, "status": "liber", "disponibilDin": "", "langaFereastra": false, "dotari": [], "poze": [], "link": "" },
+    { "id": "B7", "loc": 7, "nume": "Biroul 7", "echipat": true, "descriere": "Lângă fereastra mare", "pret": { "zi": 15, "saptamana": 50, "luna": 140 }, "status": "liber", "disponibilDin": "", "langaFereastra": true, "dotari": [], "poze": [], "link": "" },
+    { "id": "B8", "loc": 8, "nume": "Biroul 8", "echipat": true, "descriere": "În zona din spate, sub grinzi", "pret": { "zi": 15, "saptamana": 50, "luna": 140 }, "status": "liber", "disponibilDin": "", "langaFereastra": false, "dotari": [], "poze": [], "link": "" },
+    { "id": "B9", "loc": 9, "nume": "Biroul 9", "echipat": true, "descriere": "Lângă fereastra triunghiulară", "pret": { "zi": 15, "saptamana": 50, "luna": 140 }, "status": "liber", "disponibilDin": "", "langaFereastra": true, "dotari": [], "poze": [], "link": "" }
+  ]
+}

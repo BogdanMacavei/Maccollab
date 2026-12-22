@@ -139,8 +139,13 @@
     <xhtml:link rel="alternate" hreflang="ro" href="https://maccollab.com/hot-desk.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://maccollab.com/en/hot-desk.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://maccollab.com/hot-desk.html"/>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://maccollab.com/tur/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://maccollab.com/en/hot-desk.html</loc>

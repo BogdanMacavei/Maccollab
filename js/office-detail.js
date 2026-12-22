@@ -322,14 +322,8 @@ document.getElementById('navbar').classList.add('scrolled');
         <div class="form-row">
           <div class="form-group"><input type="tel" name="phone" placeholder="Phone *" required /></div>
           <div class="form-group">
-            <select name="deskCount" required>
-              <option value="">Number of desks *</option>
-              <option value="1">1 desk</option>
-              <option value="2">2 desks</option>
-              <option value="3">3 desks</option>
-              <option value="4">4 desks</option>
-              <option value="5">5 desks</option>
-              <option value="6">6 desks (all available)</option>
+            <select name="desk" id="deskSelect" aria-label="Desk">
+              <option value="">Any free desk</option>
             </select>
           </div>
         </div>
@@ -343,6 +337,7 @@ document.getElementById('navbar').classList.add('scrolled');
             <input type="date" name="endDate" required id="deskEndDate" />
           </div>
         </div>
+        <p class="form-msg" id="deskAvail" role="status" aria-live="polite"></p>
         <div class="form-group">
           <textarea name="message" rows="3" placeholder="Any questions or notes…"></textarea>
         </div>
@@ -364,21 +359,76 @@ document.getElementById('navbar').classList.add('scrolled');
 
   startDateInput.addEventListener('change', function () {
     endDateInput.min = this.value;
-    if (endDateInput.value && endDateInput.value <= this.value) {
-      const next = new Date(this.value); next.setDate(next.getDate() + 1);
-      endDateInput.value = next.toISOString().split('T')[0];
-    }
+    if (endDateInput.value && endDateInput.value < this.value) endDateInput.value = this.value;
+    updateDesks();
   });
+  endDateInput.addEventListener('change', updateDesks);
+
+  /* ── Which desk: list from the 3D tour data, bookings from the server ── */
+  const deskSelect = document.getElementById('deskSelect');
+  const availEl    = document.getElementById('deskAvail');
+  let desks = [], bookings = null;
+  const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString(LANG === 'en' ? 'en-GB' : 'ro-RO', { day: 'numeric', month: 'short' });
+  const period = b => b.start === b.end ? fmtDay(b.start) : fmtDay(b.start) + ' – ' + fmtDay(b.end);
+  const clashes = (id, from, to) => (bookings || []).filter(b => b.desk === id && b.start <= to && from <= b.end);
+
+  async function loadDeskBookings() {
+    try {
+      const res = IS_LOCAL
+        ? await fetch('/api/desk-bookings', { cache: 'no-store' })
+        : await fetch(APPS_SCRIPT_URL + '?data=' + encodeURIComponent(JSON.stringify({ endpoint: 'desk-bookings' })));
+      const json = await res.json();
+      bookings = Array.isArray(json.bookings) ? json.bookings : null;   // null = server does not track desks yet
+    } catch (_) { bookings = null; }
+    updateDesks();
+  }
+  const desksReady = fetch('/tur/birouri.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
+    desks = (d.birouri || []).filter(b => b && b.id);
+    deskSelect.append(...desks.map(b => { const o = document.createElement('option'); o.value = b.id; return o; }));
+    updateDesks();
+  }).catch(() => {});
+
+  function updateDesks() {
+    const from = startDateInput.value, to = endDateInput.value || from;
+    desks.forEach(b => {
+      const o = deskSelect.querySelector('option[value="' + b.id + '"]');
+      const busy = b.status === 'ocupat' ? t('occupied') : clashes(b.id, from, to).length ? t('booked on these dates') : '';
+      o.textContent = t('Desk') + ' ' + (b.loc || b.id.slice(1)) + (b.echipat === false ? ' – ' + t('laptop only') : '') + (busy ? ' (' + busy + ')' : '');
+      o.disabled = !!busy && o.value !== deskSelect.value;
+    });
+    const b = desks.find(x => x.id === deskSelect.value);
+    availEl.className = 'form-msg'; availEl.textContent = '';
+    if (!b) return;
+    const own = (bookings || []).filter(x => x.desk === b.id);
+    if (b.status === 'ocupat') { availEl.textContent = t('This desk is rented long-term. Please choose another desk.'); availEl.className = 'form-msg error'; }
+    else if (clashes(b.id, from, to).length) { availEl.textContent = t('This desk is already booked on the dates you chose. Pick other dates or another desk.') + ' ' + t('Booked:') + ' ' + own.map(period).join(', ').replace(/\.?$/, '.'); availEl.className = 'form-msg error'; }
+    else if (own.length) availEl.textContent = t('Free on your dates. Already booked:') + ' ' + own.map(period).join(', ').replace(/\.?$/, '.');
+  }
+  deskSelect.addEventListener('change', updateDesks);
+  const deskBlocked = () => { const b = desks.find(x => x.id === deskSelect.value); return !!b && (b.status === 'ocupat' || clashes(b.id, startDateInput.value, endDateInput.value || startDateInput.value).length > 0); };
+
+  /* Saves the booking. Returns { ok } from the server, { error: 'taken' } if the desk
+     went in the meantime, or null if the server could not be reached. */
+  async function saveDeskBooking(data) {
+    try {
+      const res = IS_LOCAL
+        ? await fetch('/api/book-desk', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        : await fetch(APPS_SCRIPT_URL + '?data=' + encodeURIComponent(JSON.stringify({ ...data, endpoint: 'desk' })));
+      return await res.json();
+    } catch (_) { return null; }
+  }
 
   function openDeskModal() {
     const today    = getTodayStr();
-    const tomorrow = getTomorrowStr();
     startDateInput.min   = today;
     startDateInput.value = today;
     endDateInput.min     = today;
-    endDateInput.value   = tomorrow;
+    endDateInput.value   = today;
+    availEl.textContent = '';
+    const loaded = loadDeskBookings();
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
+    return loaded;
   }
   function closeDeskModal() { modal.classList.remove('open'); document.body.style.overflow = ''; }
 
@@ -390,6 +440,39 @@ document.getElementById('navbar').classList.add('scrolled');
     btn.addEventListener('click', e => { e.preventDefault(); openDeskModal(); });
   });
 
+  /* Opens the form with a desk from the 3D tour already chosen. If the desk is taken
+     today, the dates move to its first free day, so the visitor can book another date. */
+  async function openWithDesk(id) {
+    const loaded = openDeskModal();
+    await Promise.all([desksReady, loaded]);
+    const b = desks.find(x => x.id === id);
+    if (!b) return;
+    deskSelect.value = id;
+    if (b.status !== 'ocupat' && clashes(id, startDateInput.value, endDateInput.value).length) {
+      const d = new Date(startDateInput.value + 'T12:00:00');
+      for (let i = 0; i < 400; i++) {
+        const day = d.toISOString().slice(0, 10);
+        if (!clashes(id, day, day).length) { startDateInput.value = endDateInput.value = day; break; }
+        d.setDate(d.getDate() + 1);
+      }
+    }
+    updateDesks();
+    if (!deskBlocked() && b.status !== 'ocupat' && startDateInput.value !== getTodayStr()) {
+      availEl.textContent = t('This desk is booked today. We picked its first free day:') + ' ' + fmtDay(startDateInput.value).replace(/\.$/, '') + '.';
+    }
+    modal.querySelector('[name="name"]').focus();
+  }
+
+  // Link direct din turul 3D: hot-desk.html?birou=B3#rezerva deschide formularul cu biroul ales
+  const fromLink = () => { if (location.hash !== '#rezerva') return; const birou = new URLSearchParams(location.search).get('birou'); birou ? openWithDesk(birou) : openDeskModal(); };
+  fromLink();
+  addEventListener('hashchange', fromLink);
+  // Turul 3D inserat în pagină (iframe) cere direct formularul, fără să reîncarce pagina
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.tip !== 'rezerva-birou') return;
+    openWithDesk(String(e.data.birou || '').slice(0, 10));
+  });
+
   document.getElementById('deskForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     const msgEl = document.getElementById('deskFormMsg');
@@ -398,23 +481,39 @@ document.getElementById('navbar').classList.add('scrolled');
       email:     this.querySelector('[name="email"]').value.trim(),
       phone:     this.querySelector('[name="phone"]').value.trim(),
       officeType: 'Dedicated Desk',
-      teamSize:   this.querySelector('[name="deskCount"]').value,
-      message:   `Desks: ${this.querySelector('[name="deskCount"]').value} | Start: ${this.querySelector('[name="startDate"]').value} | End: ${this.querySelector('[name="endDate"]').value}. ${this.querySelector('[name="message"]').value.trim()}`,
+      teamSize:   '1',
+      message:   `Desk: ${deskSelect.value || 'any'} | Start: ${this.querySelector('[name="startDate"]').value} | End: ${this.querySelector('[name="endDate"]').value}. ${this.querySelector('[name="message"]').value.trim()}`,
     };
-    if (!body.name || !body.email || !body.phone || !body.teamSize || !this.querySelector('[name="startDate"]').value || !this.querySelector('[name="endDate"]').value) {
+    if (!body.name || !body.email || !body.phone || !this.querySelector('[name="startDate"]').value || !this.querySelector('[name="endDate"]').value) {
       msgEl.textContent = t('Please fill in all required fields.');
       msgEl.className = 'form-msg error';
       return;
     }
+    if (deskBlocked()) {
+      msgEl.textContent = t('This desk is already booked on the dates you chose. Pick other dates or another desk.');
+      msgEl.className = 'form-msg error';
+      return;
+    }
+    msgEl.textContent = ''; msgEl.className = 'form-msg';
     const btn = this.querySelector('[type="submit"]');
     btn.disabled = true; btn.textContent = t('Sending…');
     const subject = `New Desk Booking from ${body.name} – Maccollab`;
     const deskStart = this.querySelector('[name="startDate"]').value;
     const deskEnd   = this.querySelector('[name="endDate"]').value;
-    const message = `<strong>Name:</strong> ${body.name}<br><strong>Email:</strong> ${body.email}<br><strong>Phone:</strong> ${body.phone}<br><strong>Desks:</strong> ${this.querySelector('[name="deskCount"]').value}<br><strong>Start Date:</strong> ${deskStart}<br><strong>End Date:</strong> ${deskEnd}<br><strong>Notes:</strong> ${this.querySelector('[name="message"]').value.trim() || '—'}`;
-    const deskData = { name: body.name, email: body.email, phone: body.phone, deskCount: this.querySelector('[name="deskCount"]').value, startDate: deskStart, endDate: deskEnd, message: this.querySelector('[name="message"]').value.trim() };
+    const message = `<strong>Name:</strong> ${body.name}<br><strong>Email:</strong> ${body.email}<br><strong>Phone:</strong> ${body.phone}<br><strong>Desk:</strong> ${deskSelect.value ? deskSelect.selectedOptions[0].textContent : 'any free desk'}<br><strong>Start Date:</strong> ${deskStart}<br><strong>End Date:</strong> ${deskEnd}<br><strong>Notes:</strong> ${this.querySelector('[name="message"]').value.trim() || '—'}`;
+    const deskData = { name: body.name, email: body.email, phone: body.phone, desk: deskSelect.value, deskCount: '1', startDate: deskStart, endDate: deskEnd, message: this.querySelector('[name="message"]').value.trim() };
     try {
-      if (await deliverBooking({ subject, message, email: body.email }, '/api/book-desk', deskData)) {
+      const saved = await saveDeskBooking(deskData);
+      if (saved && saved.error === 'taken') {
+        if (Array.isArray(saved.bookings)) bookings = saved.bookings;
+        updateDesks();
+        msgEl.textContent = t('Someone has just booked this desk for these dates. Pick other dates or another desk.');
+        msgEl.className = 'form-msg error';
+        return;
+      }
+      let mailed = false;
+      try { await sendEmail({ subject, message, email: body.email }); mailed = true; } catch (err) { console.error('EmailJS error:', err); }
+      if (mailed || (saved && saved.ok)) {
         this.reset(); closeDeskModal();
         showSuccessPopup(t('Desk booked! We will confirm your reservation by email.'));
       } else { msgEl.textContent = t('Something went wrong. Please call us at +40 731 624 845 or email office@maccollab.com.'); msgEl.className = 'form-msg error'; }

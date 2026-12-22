@@ -1,0 +1,94 @@
+:root{--burg:#640017;--burg-d:#4a0011;--crem:#f9efdf;--lemn:#38211a;--ink:#1a1a1a;--soft:#5f5f5f;--line:#e8ddd0;--bg:#fff;
+  --mint:#d5db89;--somon:#560417;--liber:#3a3f0e;--ocupat:#560417;--rezervat:#6b4b00;--liber-bg:#d5db89;--ocupat-bg:#560417;--rezervat-bg:#fdf1d3}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--lemn);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+body.fara3d{overflow:auto;background:var(--crem)}
+h1,h2,h3,p{margin:0}[hidden]{display:none!important}
+button,a.btn{font:inherit;font-weight:600;min-height:44px;border:0;border-radius:8px;padding:0 18px;cursor:pointer;background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;text-align:center}
+.cta,a.cta{background:var(--burg);color:#fff}.cta:hover{background:var(--burg-d)}button:disabled{opacity:.6;cursor:default}
+.link{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+:focus-visible{outline:3px solid #ffb98a;outline-offset:2px}
+.x{position:absolute;right:8px;top:8px;width:44px;padding:0;font-size:28px;line-height:1;background:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* scena */
+#scena{position:fixed;inset:0;touch-action:none;cursor:grab}#scena canvas{display:block}#scena.trage{cursor:grabbing}#scena.tinta{cursor:pointer}
+#et{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#et>*{position:absolute;left:0;top:0;will-change:transform}
+#et .cota{color:#fff;font-size:14px;font-weight:600;white-space:nowrap;text-shadow:0 0 5px #38211a,0 0 5px #38211a}
+.et-birou{pointer-events:auto;min-height:0;padding:4px 9px;border-radius:7px;font-size:13px;line-height:1.25;font-weight:500;white-space:nowrap;flex-direction:column;gap:0;box-shadow:0 2px 8px #0005;border-left:5px solid}
+.et-birou b{font-weight:700}.et-birou .st{font-weight:700}
+.et-birou.liber{border-color:var(--mint)}.et-birou.liber .st{color:var(--liber);background:var(--mint);border-radius:4px;padding:0 5px;margin-top:2px}
+.et-birou.ocupat{border-color:var(--somon)}.et-birou.ocupat .st{color:#fff;background:var(--somon);border-radius:4px;padding:0 5px;margin-top:2px}
+.et-birou.rezervat{border-color:#d9a400}.et-birou.rezervat .st{color:var(--rezervat)}
+.et-birou.estompat{opacity:.45}
+.et-birou:hover,.et-birou.peste{outline:3px solid #fff}
+
+/* start */
+#start{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#2a1914 url(../images/web/IMG_0963-HDR.jpg) center/cover}
+#start::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 0%,#0000 20%,#1a0b07b3 50%,#1a0b07f0 100%)}
+.start-cutie{position:relative;align-self:end;text-align:center;color:#fff;width:100%;max-width:600px;display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:4vh}
+.start-marca{font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+#start h1{font-size:clamp(28px,6vw,44px);line-height:1.1}
+#start-sub{font-size:16px;line-height:1.5;opacity:.95;text-shadow:0 1px 3px #000c}
+#btn-intra{min-height:52px;padding:0 30px;font-size:18px;margin-top:6px}
+#progres{min-height:24px;font-weight:600}
+.aviz{background:#fff;color:var(--ink);padding:10px 14px;border-radius:8px}
+
+/* bară, titlu, ghid */
+#titlu{position:fixed;left:max(16px,2.5vw);top:16px;color:#fff;font-size:22px;line-height:1.2;font-weight:700;pointer-events:none;text-shadow:0 1px 6px #0008}
+#bara{position:fixed;flex-wrap:wrap;justify-content:center;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:2px;background:var(--bg);border-radius:10px;padding:3px;box-shadow:0 2px 14px #0006;max-width:calc(100vw - 16px)}
+#bara button{white-space:nowrap;padding:0 14px}#bara button:not(.cta){background:none}
+#ghid{position:fixed;top:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--bg);padding:10px 16px;border-radius:8px;box-shadow:0 2px 14px #0005;font-size:15px;text-align:center}
+#btn-sari{position:fixed;right:16px;bottom:84px;background:#000a;color:#fff}
+
+/* listă */
+#lista{position:fixed;right:0;top:0;bottom:0;width:min(400px,100vw);background:var(--crem);overflow:auto;padding:18px 16px 90px;box-shadow:-4px 0 20px #0004;z-index:5}
+body.fara3d #lista,#lista.singura{position:static;width:auto;max-width:900px;margin:0 auto;box-shadow:none;padding:24px 16px 40px;min-height:100%}
+.lista-cap{position:relative;padding-right:48px}.lista-cap .x{top:-8px;right:-8px}
+#lista h2{font-size:22px}
+#filtre{border:1px solid var(--line);border-radius:10px;margin:14px 0 8px;padding:8px 12px 12px;display:flex;flex-wrap:wrap;gap:6px 18px;background:#fff}
+#filtre legend{font-weight:600;padding:0 4px}
+#filtre label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+#filtre input{width:20px;height:20px;accent-color:var(--burg)}
+#filtre select{font:inherit;min-height:40px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:#fff}
+#lista-numar{color:var(--soft);font-size:14px;margin:6px 0}
+#lista-birouri{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+body.fara3d #lista-birouri,#lista.singura #lista-birouri{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:#fff;border-radius:10px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.card-cap{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3{font-size:18px}.card .desc{color:var(--soft);font-size:15px}
+.card .pret{font-weight:600}.card .butoane{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.card .butoane>*{flex:1 1 auto;border:1px solid var(--line)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.badge.liber{background:var(--liber-bg);color:var(--liber)}.badge.ocupat{background:var(--somon);color:#fff}.badge.rezervat{background:var(--rezervat-bg);color:var(--rezervat)}
+.tag{font-size:14px;color:var(--soft)}
+#lista-contact{margin-top:16px;font-size:15px}#lista-contact a{color:var(--burg)}
+
+/* fișă */
+#fundal{position:fixed;inset:0;background:#0006;z-index:9}
+#fisa{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:#fff;border-radius:12px;box-shadow:0 10px 40px #0007}
+#fisa .x{z-index:1;background:#fffd;border-radius:50%;width:40px;min-height:40px}
+.galerie img.mare{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px 12px 0 0;background:#ddd}
+.miniaturi{display:flex;gap:6px;padding:8px 16px 0}
+.miniaturi button{padding:0;min-height:0;width:64px;height:44px;border-radius:6px;overflow:hidden;border:2px solid transparent}
+.miniaturi button[aria-pressed=true]{border-color:var(--burg)}
+.miniaturi img{width:100%;height:100%;object-fit:cover;display:block}
+.nota-poze{font-size:13px;color:var(--soft);padding:4px 16px 0}
+.fisa-text{padding:12px 18px 18px;display:flex;flex-direction:column;gap:10px}
+#fisa-nume{font-size:24px;line-height:1.15}
+.preturi{margin:0;padding:0;list-style:none}.preturi li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:5px 0}
+.preturi strong{white-space:nowrap}.preturi small{color:var(--soft)}
+.nota{font-size:14px;color:var(--soft)}
+.dotari{margin:0;padding-left:20px;columns:2 200px}
+.fisa-text h3{font-size:16px}
+.fisa-text .cta{min-height:52px;font-size:17px}
+@media (max-width:600px){
+  #fisa{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:88vh;border-radius:14px 14px 0 0}
+  .galerie img.mare{border-radius:14px 14px 0 0;aspect-ratio:16/9}
+  #lista{width:100vw;top:auto;height:70vh;border-radius:14px 14px 0 0}
+  #titlu{font-size:18px}
+  #bara button{padding:0 10px;font-size:15px}
+}
+#lista-titlu:focus{outline:none}
+#ecran{position:fixed;right:max(16px,1.5vw);top:16px;width:44px;padding:0;box-shadow:0 2px 10px #0005}
