@@ -51,4 +51,7 @@ export const TXT = {
   rezervatNota: 'Biroul e rezervat azi. În formular poți alege altă dată sau alt birou.',
   rezervaAltaData: 'Rezervă pentru altă dată',
   rezervatIn: 'Rezervat:',
+  hoverRezervat: (z, liber) => `Rezervat azi, ${z}` + (liber ? ` · liber din ${liber}` : ''),
+  hoverOcupat: d => d ? `Ocupat · se eliberează ${d}` : 'Ocupat pe termen lung',
+  hoverLiber: 'Liber azi · click pentru detalii',
 };

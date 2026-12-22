@@ -165,8 +165,8 @@ export async function construiesteScena(T, C, lumina, pr, A) {
     const p = POZITII[loc]; if (!p) continue; const b = dupaLoc[loc], st = TXT.status[b.status];
     const m = new T.Mesh(geoPlaca, new T.MeshBasicMaterial({ color: CULORI[b.status], transparent: true, opacity: OPAC[b.status], depthWrite: false, toneMapped: false }));
     m.rotation.set(-Math.PI / 2, 0, p.rot); m.position.set(p.x + Math.sin(p.rot) * .3, .006, p.z + Math.cos(p.rot) * .3); S.add(m); placi[loc] = m;
-    const e = h('button', { type: 'button', class: 'et-birou ' + b.status, 'aria-label': `${b.nume}, ${b.pret.zi != null ? lei(b.pret.zi, TXT.zi) + ', ' : ''}${st.text}`, onclick: () => mergi(+loc) },
-      h('b', {}, b.nume), b.pret.zi != null && h('span', {}, lei(b.pret.zi, TXT.zi)), h('span', { class: 'st' }, `${st.icon} ${st.text}`));
+    const e = h('button', { type: 'button', class: 'et-birou ' + b.status, 'aria-label': `${b.nume}, ${b.pret.zi != null ? lei(b.pret.zi, TXT.zi) + ', ' : ''}${b.notaHover || st.text}`, onclick: () => mergi(+loc) },
+      h('b', {}, b.nume), b.pret.zi != null && h('span', {}, lei(b.pret.zi, TXT.zi)), h('span', { class: 'st' }, `${st.icon} ${st.text}`), b.notaHover && h('span', { class: 'nota-hover' }, b.notaHover));
     $('et').append(e); etBirou[loc] = { e, p: new T.Vector3(p.x, 1.25, p.z) };
   }
 

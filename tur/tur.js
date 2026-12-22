@@ -1,4 +1,4 @@
-import { TXT } from './texte.js?v=7';
+import { TXT } from './texte.js?v=8';
 
 const $ = i => document.getElementById(i);
 const rapid = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -65,13 +65,25 @@ D.birouri = D.birouri.filter(b => b && b.id && b.nume).map(b => ({
   poze: b.poze?.length ? b.poze : (D.pozeCamera || []),
   pozeProprii: !!b.poze?.length,
 }));
+const dataRo = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' }); };
+// textul care apare pe eticheta din 3D când ții mouse-ul pe birou
+{
+  const zi1 = s => new Date(s + 'T12:00:00').toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
+  const urm = s => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + 1); return d.toLocaleDateString('sv-SE'); };
+  for (const b of D.birouri) {
+    if (b.status === 'rezervat') {
+      let liber = azi; for (let i = 0; i < 400 && b.rezervari.some(r => r.start <= liber && liber <= r.end); i++) liber = urm(liber);
+      b.notaHover = TXT.hoverRezervat(zi1(azi), b.rezervari.length && liber !== azi ? zi1(liber) : '');
+    } else if (b.status === 'ocupat') b.notaHover = TXT.hoverOcupat(b.disponibilDin ? dataRo(b.disponibilDin) : '');
+    else b.notaHover = TXT.hoverLiber;
+  }
+}
 const dupaId = Object.fromEntries(D.birouri.map(b => [b.id, b]));
 const dupaLoc = Object.fromEntries(D.birouri.filter(b => b.loc).map(b => [b.loc, b]));
 const lei = (n, per) => `${n} ${D.moneda}/${per}`;
 const ocupat = b => b.status !== 'liber';
 const linkRez = b => b.link || D.linkRezervare.replace('{id}', encodeURIComponent(b.id));
 const mailto = b => `mailto:${D.contact.email}?subject=${encodeURIComponent(TXT.anuntaSubiect(b.nume))}&body=${encodeURIComponent(TXT.anuntaCorp(b.nume))}`;
-const dataRo = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' }); };
 const badge = b => h('span', { class: 'badge ' + b.status }, h('span', { 'aria-hidden': 'true' }, TXT.status[b.status].icon), TXT.status[b.status].text);
 const zi = s => new Date(s + 'T12:00:00').toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' });
 const perioada = r => r.start === r.end ? zi(r.start) : `${zi(r.start)} – ${zi(r.end)}`;
@@ -199,7 +211,7 @@ async function porneste3D() {
       const T = await import('three'); pr(45);
       const cam = await import('./camera.js?v=3'); pr(55);
       const lumina = (await import('./lumina.js?v=3')).default; pr(75);
-      const { construiesteScena } = await import('./scena.js?v=6');
+      const { construiesteScena } = await import('./scena.js?v=8');
       scena = await construiesteScena(T, cam, lumina, pr, { TXT, $, h, dupaLoc, trece, lei, deschideFisa, rapid });
       $('start').hidden = true; $('scena').hidden = false; $('bara').hidden = false; $('lista').classList.remove('singura');
       $('lista-inchide').hidden = false; $('lista-inchide').onclick = () => { arataLista(false); $('btn-lista').focus(); };

@@ -314,6 +314,7 @@ document.getElementById('navbar').classList.add('scrolled');
       <p class="section-label">Dedicated Desk</p>
       <h2>Book Your Desk</h2>
       <p class="modal-sub">Reserve your dedicated desk in our coworking space. We'll confirm your booking by email.</p>
+      <div class="desk-alert" id="deskAvail" role="status" aria-live="polite" hidden></div>
       <form id="deskForm" novalidate>
         <div class="form-row">
           <div class="form-group"><input type="text" name="name" placeholder="Your Name *" required /></div>
@@ -337,7 +338,6 @@ document.getElementById('navbar').classList.add('scrolled');
             <input type="date" name="endDate" required id="deskEndDate" />
           </div>
         </div>
-        <p class="form-msg" id="deskAvail" role="status" aria-live="polite"></p>
         <div class="form-group">
           <textarea name="message" rows="3" placeholder="Any questions or notes…"></textarea>
         </div>
@@ -351,7 +351,7 @@ document.getElementById('navbar').classList.add('scrolled');
   const startDateInput = document.getElementById('deskStartDate');
   const endDateInput   = document.getElementById('deskEndDate');
 
-  function getTodayStr() { return new Date().toISOString().split('T')[0]; }
+  function getTodayStr() { return new Date().toLocaleDateString('sv-SE'); }   // local yyyy-mm-dd
   function getTomorrowStr() {
     const d = new Date(); d.setDate(d.getDate() + 1);
     return d.toISOString().split('T')[0];
@@ -388,6 +388,38 @@ document.getElementById('navbar').classList.add('scrolled');
     updateDesks();
   }).catch(() => {});
 
+  /* Big notice at the top of the form: booked today, booked on the chosen dates, or free. */
+  if (!document.getElementById('deskAlertCss')) {
+    const css = document.createElement('style'); css.id = 'deskAlertCss';
+    css.textContent = '.desk-alert{display:flex;flex-direction:column;gap:4px;margin:0 0 20px;padding:14px 16px 14px 54px;border-radius:12px;position:relative;font-size:15px;line-height:1.45;text-align:left}'
+      + '.desk-alert[hidden]{display:none}.desk-alert::before{position:absolute;left:16px;top:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff}'
+      + '.desk-alert strong{font-size:18px;line-height:1.3}'
+      + '.desk-alert.warn{background:#fff4d6;border:2px solid #e8b400;color:#4a3500}.desk-alert.warn::before{content:"!";background:#c99a00}'
+      + '.desk-alert.error{background:#fdecee;border:2px solid #b3261e;color:#5c0d0d}.desk-alert.error::before{content:"✕";background:#b3261e}'
+      + '.desk-alert.info{background:#f3f6de;border:2px solid #c3ca6a;color:#3a3f0e}.desk-alert.info::before{content:"✓";background:#7d8a1e}'
+      + '.desk-alert-btn{align-self:flex-start;margin-top:8px;padding:9px 16px;border-radius:8px;border:0;background:#640017;color:#fff;font:inherit;font-weight:600;cursor:pointer}.desk-alert-btn:hover{background:#4a0011}'
+      + '.desk-alert.pop{animation:deskPop .5s ease}@keyframes deskPop{0%{transform:scale(.95);opacity:.2}60%{transform:scale(1.02)}100%{transform:none;opacity:1}}'
+      + '@media (prefers-reduced-motion:reduce){.desk-alert.pop{animation:none}}';
+    document.head.append(css);
+  }
+  const deskName = b => t('Desk') + ' ' + (b.loc || b.id.slice(1));
+  const dot = s => s.replace(/\.?$/, '.');
+  const nextDay = s => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + 1); return d.toLocaleDateString('sv-SE'); };
+  const firstFree = (id, from) => { let day = from; for (let i = 0; i < 400; i++, day = nextDay(day)) if (!clashes(id, day, day).length) return day; return null; };
+  let lastNotice = '';
+  function notice(kind, title, text, action) {
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; return e; };
+    const parts = [el('strong', '', title)];
+    if (text) parts.push(el('span', '', text));
+    if (action) { const b = el('button', 'desk-alert-btn', action.label); b.type = 'button'; b.onclick = action.run; parts.push(b); }
+    availEl.replaceChildren(...parts); availEl.hidden = false;
+    const key = kind + title + text;
+    availEl.className = 'desk-alert ' + kind;
+    if (key !== lastNotice && modal.classList.contains('open')) { void availEl.offsetWidth; availEl.classList.add('pop'); availEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    lastNotice = key;
+  }
+  function clearNotice() { availEl.hidden = true; availEl.replaceChildren(); lastNotice = ''; }
+
   function updateDesks() {
     const from = startDateInput.value, to = endDateInput.value || from;
     desks.forEach(b => {
@@ -397,12 +429,19 @@ document.getElementById('navbar').classList.add('scrolled');
       o.disabled = !!busy && o.value !== deskSelect.value;
     });
     const b = desks.find(x => x.id === deskSelect.value);
-    availEl.className = 'form-msg'; availEl.textContent = '';
-    if (!b) return;
-    const own = (bookings || []).filter(x => x.desk === b.id);
-    if (b.status === 'ocupat') { availEl.textContent = t('This desk is rented long-term. Please choose another desk.'); availEl.className = 'form-msg error'; }
-    else if (clashes(b.id, from, to).length) { availEl.textContent = t('This desk is already booked on the dates you chose. Pick other dates or another desk.') + ' ' + t('Booked:') + ' ' + own.map(period).join(', ').replace(/\.?$/, '.'); availEl.className = 'form-msg error'; }
-    else if (own.length) availEl.textContent = t('Free on your dates. Already booked:') + ' ' + own.map(period).join(', ').replace(/\.?$/, '.');
+    if (!b) return clearNotice();
+    const own = (bookings || []).filter(x => x.desk === b.id), list = dot(own.map(period).join(', '));
+    const today = getTodayStr(), bookedToday = clashes(b.id, today, today).length > 0, chosen = period({ start: from, end: to });
+    if (b.status === 'ocupat') notice('error', deskName(b) + ' ' + t('is rented long-term'), t('Please choose another desk.'));
+    else if (clashes(b.id, from, to).length) {
+      const free = firstFree(b.id, from);
+      notice('error', deskName(b) + ' ' + (from === today && to === today ? t('is booked today') + ' (' + fmtDay(today) + ')' : t('is booked on the dates you chose')),
+        t('Booked:') + ' ' + list + ' ' + t('Pick another date or another desk.'),
+        free && { label: t('Book it on') + ' ' + fmtDay(free), run: () => { startDateInput.value = endDateInput.value = free; endDateInput.min = free; updateDesks(); } });
+    }
+    else if (bookedToday) notice('warn', deskName(b) + ' ' + t('is booked today') + ' (' + fmtDay(today) + ')', t('It is free on the dates you chose:') + ' ' + dot(chosen) + ' ' + t('You can also pick any other date or another desk.'));
+    else if (own.length) notice('info', deskName(b) + ' ' + t('is free on your dates'), t('Other bookings:') + ' ' + list);
+    else clearNotice();
   }
   deskSelect.addEventListener('change', updateDesks);
   const deskBlocked = () => { const b = desks.find(x => x.id === deskSelect.value); return !!b && (b.status === 'ocupat' || clashes(b.id, startDateInput.value, endDateInput.value || startDateInput.value).length > 0); };
@@ -424,7 +463,7 @@ document.getElementById('navbar').classList.add('scrolled');
     startDateInput.value = today;
     endDateInput.min     = today;
     endDateInput.value   = today;
-    availEl.textContent = '';
+    clearNotice();
     const loaded = loadDeskBookings();
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -449,18 +488,12 @@ document.getElementById('navbar').classList.add('scrolled');
     if (!b) return;
     deskSelect.value = id;
     if (b.status !== 'ocupat' && clashes(id, startDateInput.value, endDateInput.value).length) {
-      const d = new Date(startDateInput.value + 'T12:00:00');
-      for (let i = 0; i < 400; i++) {
-        const day = d.toISOString().slice(0, 10);
-        if (!clashes(id, day, day).length) { startDateInput.value = endDateInput.value = day; break; }
-        d.setDate(d.getDate() + 1);
-      }
+      const free = firstFree(id, startDateInput.value);
+      if (free) startDateInput.value = endDateInput.value = free;
     }
+    endDateInput.min = startDateInput.value;
     updateDesks();
-    if (!deskBlocked() && b.status !== 'ocupat' && startDateInput.value !== getTodayStr()) {
-      availEl.textContent = t('This desk is booked today. We picked its first free day:') + ' ' + fmtDay(startDateInput.value).replace(/\.$/, '') + '.';
-    }
-    modal.querySelector('[name="name"]').focus();
+    modal.querySelector('[name="name"]').focus({ preventScroll: true });
   }
 
   // Link direct din turul 3D: hot-desk.html?birou=B3#rezerva deschide formularul cu biroul ales
@@ -492,6 +525,7 @@ document.getElementById('navbar').classList.add('scrolled');
     if (deskBlocked()) {
       msgEl.textContent = t('This desk is already booked on the dates you chose. Pick other dates or another desk.');
       msgEl.className = 'form-msg error';
+      availEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       return;
     }
     msgEl.textContent = ''; msgEl.className = 'form-msg';

@@ -22,6 +22,11 @@ button,a.btn{font:inherit;font-weight:600;min-height:44px;border:0;border-radius
 .et-birou.ocupat{border-color:var(--somon)}.et-birou.ocupat .st{color:#fff;background:var(--somon);border-radius:4px;padding:0 5px;margin-top:2px}
 .et-birou.rezervat{border-color:#d9a400}.et-birou.rezervat .st{color:var(--rezervat)}
 .et-birou.estompat{opacity:.45}
+.et-birou .nota-hover{display:none;margin-top:4px;padding:2px 6px;border-radius:4px;font-size:12.5px;font-weight:700;background:#fff;color:#222}
+.et-birou:hover .nota-hover,.et-birou.peste .nota-hover{display:block}
+.et-birou.rezervat .nota-hover{background:#fdf1d3;color:var(--rezervat)}.et-birou.ocupat .nota-hover{background:#f6e6e8;color:var(--ocupat)}
+.et-birou:hover,.et-birou.peste{z-index:3}
+.et-birou.rezervat .st{background:#fdf1d3;border-radius:4px;padding:0 5px;margin-top:2px}
 .et-birou:hover,.et-birou.peste{outline:3px solid #fff}
 
 /* start */
